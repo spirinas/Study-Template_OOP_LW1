@@ -126,7 +126,7 @@ This method has no parameters.
 
 ##### Summary
 
-Задание 3. Дерево
+Задание 3
 
 ##### Parameters
 
