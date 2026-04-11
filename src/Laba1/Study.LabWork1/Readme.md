@@ -115,7 +115,7 @@ This method has no parameters.
 
 ##### Summary
 
-Задание 2. Паттерн Фасад
+Задание 2
 
 ##### Parameters
 
@@ -126,7 +126,7 @@ This method has no parameters.
 
 ##### Summary
 
-Задание 3. Дерево
+Задание 3
 
 ##### Parameters
 
