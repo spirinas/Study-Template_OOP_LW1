@@ -1,7 +1,5 @@
 using Study.LabWork1.Shared.Abstractions;
 using Study.LabWork1.Features.Task1;
-using Study.LabWork1.Features.Task2;
-using Study.LabWork1.Features.Task3;
 using System;
 
 namespace Study.LabWork1.Shared.Services;
@@ -42,64 +40,12 @@ public class RunService : IRunService
     }
 
     /// <summary>
-    /// Задание 2. Паттерн Фасад
+    /// Задание 2
     /// </summary>
-    public void RunTask2()
-    {
-        Console.WriteLine("\n=== Задание 2. Паттерн Фасад (Оформление заказа) ===\n");
-
-        var facade = new OrderFacade();
-
-        var order1 = new Order
-        {
-            Id = 1,
-            CustomerName = "Иван Петров",
-            Products = new System.Collections.Generic.List<string> { "Ноутбук", "Мышь" },
-            TotalPrice = 55000
-        };
-
-        var order2 = new Order
-        {
-            Id = 2,
-            CustomerName = "Мария Сидорова",
-            Products = new System.Collections.Generic.List<string> { "Телефон", "Чехол" },
-            TotalPrice = 30000
-        };
-
-        facade.PlaceOrder(order1);
-        facade.PlaceOrder(order2);
-    }
+    public void RunTask2() => throw new NotImplementedException();
 
     /// <summary>
-    /// Задание 3. Дерево
+    /// Задание 3
     /// </summary>
-    public void RunTask3()
-    {
-        Console.WriteLine("\n=== Задание 3. Реализация дерева ===\n");
-
-        var root = new TreeNode<string>("Корень");
-
-        var child1 = new TreeNode<string>("Потомок 1");
-        var child2 = new TreeNode<string>("Потомок 2");
-        var child3 = new TreeNode<string>("Потомок 3");
-
-        root.AddChild(child1);
-        root.AddChild(child2);
-        root.AddChild(child3);
-
-        var grandChild1 = new TreeNode<string>("Внук 1.1");
-        var grandChild2 = new TreeNode<string>("Внук 1.2");
-        child1.AddChild(grandChild1);
-        child1.AddChild(grandChild2);
-
-        var grandChild3 = new TreeNode<string>("Внук 2.1");
-        child2.AddChild(grandChild3);
-
-        Console.WriteLine("Структура дерева:");
-        root.PrintTree();
-
-        Console.WriteLine($"\nЗначение корня: {root.Value}");
-        Console.WriteLine($"Количество потомков корня: {root.Children.Count}");
-        Console.WriteLine($"Первый потомок: {child1.Value}, у него {child1.Children.Count} внуков");
-    }
+    public void RunTask3() => throw new NotImplementedException();
 }
