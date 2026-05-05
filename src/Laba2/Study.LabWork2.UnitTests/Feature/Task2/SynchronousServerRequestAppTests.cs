@@ -1,29 +1,83 @@
-namespace Study.LabWork2.UnitTests.Feature.Task2;
+using Study.LabWork2.Abstractions.Feature.Task2;
+using Study.LabWork2.Abstractions.Feature.Task2.DtoModels;
+using System.Diagnostics;
 
-[TestFixture]
-public sealed class SynchronousServerRequestAppTests
+namespace Study.LabWork2.Feature.Task2;
+
+/// <summary>
+/// Синхронная версия приложения (без использования async/await)
+/// </summary>
+public sealed class SynchronousServerRequestApp : IServerRequestApp
 {
-    // TODO: В тестах не используем прямое обращение к стороннему серверу.
-    // Вместо этого используем:
-    // 
-    // 1. МОК-ОБЪЕКТЫ (Mock) - для unit-тестирования:
-    //    - Moq Framework: var mockHttpClient = new Mock<HttpClient>();
-    //    - NSubstitute: var substitute = Substitute.For<IHttpClient>();
-    //    - FakeItEasy: A.Fake<IHttpClient>();
-    // 
-    // 2. ТЕСТОВЫЙ HTTP-КЛИЕНТ (TestHttpClient):
-    //    - TestServer из Microsoft.AspNetCore.TestHost
-    //    - WebApplicationFactory для интеграционных тестов
-    //    - HttpMessageHandler с предопределенными ответами
-    // 
-    // 3. ЛОКАЛЬНЫЙ ТЕСТОВЫЙ СЕРВЕР:
-    //    - WireMock.NET - эмуляция HTTP сервера с настраиваемыми ответами
-    //    - MockHttp - легковесный эмулятор HTTP
-    //    - HttpMock - имитация HTTP запросов
-    // 
-    // 4. ВНУТРЕННИЙ HTTP-ХЭНДЛЕР (FakeHttpMessageHandler):
-    //    - Создание своего обработчика с предопределенными ответами
-    //    - Использование DelegatingHandler для перехвата запросов
-    // 
-    // Примеры использования см. в классе TestHelpers ниже
+    private readonly HttpClient _httpClient;
+
+    public SynchronousServerRequestApp() : this(new HttpClient()) { }
+
+    public SynchronousServerRequestApp(HttpClient httpClient)
+    {
+        _httpClient = httpClient;
+    }
+
+    public ExecutionResultDto<TResponse> ExecuteRequests<TResponse>(ServerConfigDto[] servers)
+    {
+        var responses = new List<TResponse>();
+        int successCount = 0;
+        int failCount = 0;
+        var stopwatch = Stopwatch.StartNew();
+
+        foreach (var server in servers)
+        {
+            if (!server.IsValid())
+            {
+                Console.WriteLine($"[Sync] Некорректная конфигурация сервера: {server.Name}");
+                failCount++;
+                continue;
+            }
+
+            try
+            {
+                using var request = new HttpRequestMessage(new HttpMethod(server.Method), server.Url);
+
+                foreach (var header in server.Headers)
+                    request.Headers.TryAddWithoutValidation(header.Key, header.Value);
+
+                if (server.Body is not null && server.Method != "GET")
+                {
+                    var json = System.Text.Json.JsonSerializer.Serialize(server.Body);
+                    request.Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                }
+
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(server.TimeoutSeconds));
+                var response = _httpClient.Send(request, cts.Token);
+
+                response.EnsureSuccessStatusCode();
+
+                var raw = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                Console.WriteLine($"[Sync] Ответ от {server.Name}:");
+                Console.WriteLine(raw);
+
+                var data = System.Text.Json.JsonSerializer.Deserialize<TResponse>(raw);
+                responses.Add(data!);
+                successCount++;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[Sync] Ошибка при запросе к {server.Name}: {ex.Message}");
+                failCount++;
+            }
+        }
+
+        stopwatch.Stop();
+
+        return new ExecutionResultDto<TResponse>
+        {
+            Responses = responses,
+            TotalExecutionTime = stopwatch.Elapsed,
+            SuccessfulRequests = successCount,
+            FailedRequests = failCount,
+            Version = GetVersion()
+        };
+    }
+
+    public string GetVersion() => "Synchronous";
 }
