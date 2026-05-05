@@ -115,7 +115,7 @@ This method has no parameters.
 
 ##### Summary
 
-Задание 2. Паттерн Фасад
+Задание 2
 
 ##### Parameters
 
